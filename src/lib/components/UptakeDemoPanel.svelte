@@ -91,10 +91,10 @@
         type="checkbox"
         bind:checked={state.enabled}
       />
-      <span>Show Buckingham–Brackley demo</span>
+      <span>Show {manifest?.study_area.name ? manifest.study_area.name.replace(/\s*\(.*/, '') : 'Buckingham–Banbury'} demo</span>
     </label>
     {#if state.enabled && onZoomToStudyArea}
-      <button type="button" class="zoom-btn" onclick={onZoomToStudyArea} title="Zoom map to Buckingham–Brackley 5 km buffer">
+      <button type="button" class="zoom-btn" onclick={onZoomToStudyArea} title="Zoom map to {manifest?.study_area.name ?? 'Buckingham–Banbury 7 km buffer'}">
         Zoom
       </button>
     {/if}
@@ -223,7 +223,7 @@
         </div>
       </div>
       <div class="meta-footnote">
-        Top {activePurpose.n_inter_top} interzonal (by baseline active km){state.includeIntrazonal && supportsIntrazonal ? ` + ${activePurpose.n_intra} intrazonal` : ''} &middot; 5 km Buckingham–Brackley buffer ({manifest?.study_area.n_zones ?? 22} LSOAs).
+        Top {activePurpose.n_inter_top} interzonal (by baseline active km){state.includeIntrazonal && supportsIntrazonal ? ` + ${activePurpose.n_intra} intrazonal` : ''} &middot; {manifest?.study_area.name ?? 'Buckingham–Banbury (7 km buffer)'} ({manifest?.study_area.n_zones ?? 72} LSOAs).
       </div>
     {/if}
   {/if}
