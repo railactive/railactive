@@ -77,10 +77,15 @@
   let uptakeError: string | null = $state(null);
 
   $effect(() => {
-    if (!isDev || !uptakeDemo.enabled || uptakeManifest || uptakeLoading) return;
+    if (!isDev) return;
+    if (!uptakeDemo.enabled) {
+      uptakeManifest = null;
+      return;
+    }
+    if (uptakeManifest || uptakeLoading) return;
     uptakeLoading = true;
     uptakeError = null;
-    fetch('./data/uptake_demo/manifest.json', { cache: 'no-cache' })
+    fetch(`./data/uptake_demo/manifest.json?t=${Date.now()}`, { cache: 'no-store' })
       .then(async (resp) => {
         if (!resp.ok) throw new Error(`Uptake demo manifest not found (${resp.status})`);
         const json: UptakeManifest = await resp.json();

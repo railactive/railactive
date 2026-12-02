@@ -81,6 +81,9 @@ export class UptakeDemoController {
     if (!state.enabled) {
       this.hideAll();
       this.popup?.remove();
+      this.cache.clear();
+      this.studyAreaData = null;
+      this.hasAutoZoomed = false;
       return;
     }
 
@@ -120,7 +123,7 @@ export class UptakeDemoController {
 
   private async fetchStudyArea(): Promise<GeoJSON.FeatureCollection> {
     if (this.studyAreaData) return this.studyAreaData;
-    const resp = await fetch(`${DATA_BASE}/study_area.geojson`, { cache: 'no-cache' });
+    const resp = await fetch(`${DATA_BASE}/study_area.geojson?t=${Date.now()}`, { cache: 'no-store' });
     if (!resp.ok) throw new Error(`Failed to load study_area.geojson (${resp.status})`);
     this.studyAreaData = await resp.json();
     return this.studyAreaData!;
@@ -129,7 +132,7 @@ export class UptakeDemoController {
   private async fetchLayerGeoJson(filename: string): Promise<GeoJSON.FeatureCollection> {
     const cached = this.cache.get(filename);
     if (cached) return cached;
-    const resp = await fetch(`${DATA_BASE}/${filename}`, { cache: 'no-cache' });
+    const resp = await fetch(`${DATA_BASE}/${filename}?t=${Date.now()}`, { cache: 'no-store' });
     if (!resp.ok) throw new Error(`Failed to load ${filename} (${resp.status})`);
     const json: GeoJSON.FeatureCollection = await resp.json();
     // Annotate 1-based active-km rank for OD lines and stacked routes (preserving pipeline rank order)
