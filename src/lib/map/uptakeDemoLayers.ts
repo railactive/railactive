@@ -132,6 +132,26 @@ export class UptakeDemoController {
     const resp = await fetch(`${DATA_BASE}/${filename}`, { cache: 'no-cache' });
     if (!resp.ok) throw new Error(`Failed to load ${filename} (${resp.status})`);
     const json: GeoJSON.FeatureCollection = await resp.json();
+    // Annotate 1-based active-km rank for OD lines and stacked routes (preserving pipeline rank order)
+    if (filename.endsWith('_od.geojson')) {
+      let rank = 0;
+      for (const f of json.features) {
+        if (!f.properties) f.properties = {};
+        if (!f.properties.is_intrazonal) {
+          rank += 1;
+          f.properties.od_rank = rank;
+        }
+      }
+    } else if (filename.endsWith('_routes.geojson')) {
+      const counters = new Map<string, number>();
+      for (const f of json.features) {
+        if (!f.properties) f.properties = {};
+        const key = `${f.properties.mode ?? ''}|${f.properties.scenario ?? ''}`;
+        const next = (counters.get(key) ?? 0) + 1;
+        counters.set(key, next);
+        f.properties.od_rank = next;
+      }
+    }
     this.cache.set(filename, json);
     return json;
   }
@@ -392,6 +412,11 @@ export class UptakeDemoController {
         maxVal, 18
       ]);
     } else if (state.layer === 'od') {
+      this.map.setFilter(LYR_OD_LINES, [
+        'all',
+        ['==', ['geometry-type'], 'LineString'],
+        ['<=', ['coalesce', ['to-number', ['get', 'od_rank']], 9999], state.maxOdPairs]
+      ]);
       this.map.setLayoutProperty(LYR_OD_LINES, 'visibility', 'visible');
       this.map.setPaintProperty(LYR_OD_LINES, 'line-color', colExpr);
       this.map.setPaintProperty(LYR_OD_LINES, 'line-width', [
@@ -419,7 +444,8 @@ export class UptakeDemoController {
       this.map.setFilter(LYR_ROUTES, [
         'all',
         ['==', ['get', 'mode'], state.mode],
-        ['==', ['get', 'scenario'], wantedScen]
+        ['==', ['get', 'scenario'], wantedScen],
+        ['<=', ['coalesce', ['to-number', ['get', 'od_rank']], 9999], state.maxOdPairs]
       ]);
       this.map.setLayoutProperty(LYR_ROUTES, 'visibility', 'visible');
       this.map.setPaintProperty(LYR_ROUTES, 'line-color', colExpr);

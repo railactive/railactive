@@ -1433,7 +1433,8 @@
           purpose: uptakeDemo.purpose,
           layer: uptakeDemo.layer,
           colorBy: uptakeDemo.colorBy,
-          includeIntrazonal: uptakeDemo.includeIntrazonal
+          includeIntrazonal: uptakeDemo.includeIntrazonal,
+          maxOdPairs: uptakeDemo.maxOdPairs
         }
       : null;
     if (!map || !_ready || !uptakeController || !_demo) return;

@@ -10,6 +10,7 @@ export interface UptakeDemoState {
   layer: UptakeLayer;
   colorBy: UptakeColorBy;
   includeIntrazonal: boolean;
+  maxOdPairs: number;
 }
 
 export interface UptakeModeKpis {
@@ -62,5 +63,6 @@ export const DEFAULT_UPTAKE_DEMO_STATE: UptakeDemoState = {
   purpose: 'commuting',
   layer: 'rnet',
   colorBy: 'scen',
-  includeIntrazonal: false
+  includeIntrazonal: false,
+  maxOdPairs: 50
 };

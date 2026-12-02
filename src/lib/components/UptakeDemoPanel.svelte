@@ -54,6 +54,12 @@
     state.layer === 'zones' || state.layer === 'centroids' || state.layer === 'od'
   );
 
+  let supportsMaxOd = $derived(
+    state.layer === 'od' || state.layer === 'routes'
+  );
+
+  let maxAvailableOd = $derived(activePurpose?.n_inter_top ?? 100);
+
   let rampGradient = $derived.by(() => {
     if (state.colorBy === 'uptake') {
       return 'linear-gradient(90deg, #f59e0b 0%, #cbd5e1 20%, #34d399 55%, #059669 80%, #065f46 100%)';
@@ -157,6 +163,23 @@
         {/each}
       </select>
     </div>
+
+    {#if supportsMaxOd}
+      <div class="control-group">
+        <div class="slider-header">
+          <label class="field-label" for="uptake-max-od">Top OD pairs (by active km)</label>
+          <span class="slider-val">{Math.min(state.maxOdPairs, maxAvailableOd)} / {maxAvailableOd}</span>
+        </div>
+        <input
+          id="uptake-max-od"
+          type="range"
+          min="10"
+          max={maxAvailableOd}
+          step="10"
+          bind:value={state.maxOdPairs}
+        />
+      </div>
+    {/if}
 
     <label class="intra-toggle" class:disabled={!supportsIntrazonal}>
       <input
@@ -374,6 +397,25 @@
     font-size: 10.5px;
     color: var(--text-muted);
     line-height: 1.35;
+  }
+
+  .slider-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .slider-val {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-civic);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--accent-civic);
+    cursor: pointer;
   }
 
   .status-msg {
