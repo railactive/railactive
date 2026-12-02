@@ -458,7 +458,10 @@ export class UptakeDemoController {
         maxVal, 7.5
       ]);
     } else if (state.layer === 'rnet') {
-      this.map.setFilter(LYR_RNET, ['==', ['get', 'mode'], state.mode]);
+      const rnetFilter: any = state.colorBy === 'base'
+        ? ['all', ['==', ['get', 'mode'], state.mode], ['>', ['coalesce', ['to-number', ['get', 'base']], 0], 0.005]]
+        : ['==', ['get', 'mode'], state.mode];
+      this.map.setFilter(LYR_RNET, rnetFilter);
       this.map.setLayoutProperty(LYR_RNET, 'visibility', 'visible');
       this.map.setPaintProperty(LYR_RNET, 'line-color', colExpr);
       this.map.setPaintProperty(LYR_RNET, 'line-width', [

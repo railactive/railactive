@@ -33,8 +33,8 @@
   ];
 
   const COLOR_BY_OPTIONS: Array<{ id: UptakeColorBy; label: string }> = [
-    { id: 'base', label: 'Baseline' },
-    { id: 'scen', label: 'With-greenway' },
+    { id: 'base', label: 'Baseline (without greenway)' },
+    { id: 'scen', label: 'With greenway' },
     { id: 'uptake', label: 'Uptake (+new trips)' },
     { id: 'share', label: 'Mode share (%)' }
   ];
@@ -147,7 +147,7 @@
     </div>
 
     <div class="control-group">
-      <label class="field-label" for="uptake-layer-select">Layer (ascending detail)</label>
+      <label class="field-label" for="uptake-layer-select">Layer</label>
       <select id="uptake-layer-select" bind:value={state.layer}>
         {#each LAYER_OPTIONS as opt}
           <option value={opt.id}>{opt.label}</option>
@@ -156,7 +156,7 @@
     </div>
 
     <div class="control-group">
-      <label class="field-label" for="uptake-color-select">Colour by</label>
+      <label class="field-label" for="uptake-color-select">Scenario</label>
       <select id="uptake-color-select" bind:value={state.colorBy}>
         {#each COLOR_BY_OPTIONS as opt}
           <option value={opt.id}>{opt.label}</option>
