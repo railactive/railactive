@@ -7,7 +7,12 @@
   import PrintLegend from './lib/components/PrintLegend.svelte';
   import { featureCenter } from './lib/components/MapButtons.svelte';
   import MapView from './lib/map/MapView.svelte';
-  import { hasValidMapHash, isMobileViewport, readUrlState, writeUrlState, type AppUrlState, type PrintMode } from './lib/urlState';
+  import { hasValidMapHash, isDevEnvironment, isMobileViewport, readUrlState, writeUrlState, type AppUrlState, type PrintMode } from './lib/urlState';
+  import {
+    DEFAULT_UPTAKE_DEMO_STATE,
+    type UptakeDemoState,
+    type UptakeManifest
+  } from './lib/types/uptakeDemo';
   import {
     annotatePointRouteDistances,
     effectiveHiddenGroups,
@@ -64,6 +69,33 @@
   let mapViewRef: any = $state(null);
 
   let filters: FilterState = $state(initialUrlState.filters);
+
+  const isDev = isDevEnvironment();
+  let uptakeDemo: UptakeDemoState = $state({ ...DEFAULT_UPTAKE_DEMO_STATE });
+  let uptakeManifest: UptakeManifest | null = $state(null);
+  let uptakeLoading: boolean = $state(false);
+  let uptakeError: string | null = $state(null);
+
+  $effect(() => {
+    if (!isDev || !uptakeDemo.enabled || uptakeManifest || uptakeLoading) return;
+    uptakeLoading = true;
+    uptakeError = null;
+    fetch('./data/uptake_demo/manifest.json', { cache: 'no-cache' })
+      .then(async (resp) => {
+        if (!resp.ok) throw new Error(`Uptake demo manifest not found (${resp.status})`);
+        const json: UptakeManifest = await resp.json();
+        uptakeManifest = json;
+        if (json.purposes.length > 0 && !json.purposes.some(p => p.key === uptakeDemo.purpose)) {
+          uptakeDemo = { ...uptakeDemo, purpose: json.purposes[0].key };
+        }
+      })
+      .catch((err: any) => {
+        uptakeError = err?.message || 'Unable to load uptake demo data';
+      })
+      .finally(() => {
+        uptakeLoading = false;
+      });
+  });
 
   // Check password authentication on mount
   onMount(async () => {
@@ -582,6 +614,11 @@
         searchMatchCount={visibleMatchingFeatures.length}
         onZoomToSearch={handleZoomToSearch}
         onResetFilters={handleResetFilters}
+        bind:uptakeDemo={uptakeDemo}
+        {uptakeManifest}
+        {uptakeLoading}
+        {uptakeError}
+        onZoomToUptakeArea={() => mapViewRef?.zoomToUptakeStudyArea()}
       />
     </div>
   {/if}
@@ -681,6 +718,8 @@
     {showStudyArea}
     {showPlaceNames}
     {printMode}
+    {uptakeDemo}
+    {uptakeManifest}
   />
 
   {#if !printMode}

@@ -4,8 +4,10 @@
   import Legend from './Legend.svelte';
   import FilterPanel from './FilterPanel.svelte';
   import DataDownloadPanel from './DataDownloadPanel.svelte';
+  import UptakeDemoPanel from './UptakeDemoPanel.svelte';
   import { isDevEnvironment } from '../urlState';
   import type { FilterState, CyclewayStats } from '../types/cycleway';
+  import type { UptakeDemoState, UptakeManifest } from '../types/uptakeDemo';
 
   const isDev = isDevEnvironment();
 
@@ -26,6 +28,11 @@
     searchMatchCount?: number;
     onZoomToSearch?: () => void;
     onResetFilters: () => void;
+    uptakeDemo?: UptakeDemoState;
+    uptakeManifest?: UptakeManifest | null;
+    uptakeLoading?: boolean;
+    uptakeError?: string | null;
+    onZoomToUptakeArea?: () => void;
   }
 
   let {
@@ -41,13 +48,19 @@
     availableSections,
     searchMatchCount = 0,
     onZoomToSearch,
-    onResetFilters
+    onResetFilters,
+    uptakeDemo = $bindable(),
+    uptakeManifest = null,
+    uptakeLoading = false,
+    uptakeError = null,
+    onZoomToUptakeArea
   }: Props = $props();
 
   let activeFilterCount = $derived(
     [filters.developer, filters.category, filters.classification, filters.section, filters.status, filters.searchTerm.trim()]
       .filter(Boolean).length
   );
+  let uptakeOpen = $state(false);
   let filtersOpen = $state(false);
   let downloadOpen = $state(false);
 
@@ -84,6 +97,38 @@
 
     <div class="section-title">Map Layers</div>
     <Legend bind:colorBy={filters.colorBy} {...legend} />
+
+    {#if isDev && uptakeDemo}
+      <button
+        type="button"
+        class="section-title filters-toggle"
+        onclick={() => uptakeOpen = !uptakeOpen}
+        aria-expanded={uptakeOpen}
+      >
+        <span>Uptake Demo (Dev){#if uptakeDemo.enabled} &bull; On{/if}</span>
+        <svg
+          class="chevron"
+          class:open={uptakeOpen}
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      {#if uptakeOpen}
+        <UptakeDemoPanel
+          bind:state={uptakeDemo}
+          manifest={uptakeManifest}
+          loading={uptakeLoading}
+          error={uptakeError}
+          onZoomToStudyArea={onZoomToUptakeArea}
+        />
+      {/if}
+    {/if}
 
     <button
       type="button"

@@ -31,6 +31,8 @@
   } from '../palette';
   import { mapButtonsHtml } from '../components/MapButtons.svelte';
   import { isMobileViewport } from '../urlState';
+  import { UptakeDemoController } from './uptakeDemoLayers';
+  import type { UptakeDemoState, UptakeManifest } from '../types/uptakeDemo';
 
   const NCN_SOURCE_ID = 'ncn-data';
   const NCN_LINE_LAYER_ID = 'ncn-lines';
@@ -94,6 +96,8 @@
     studyAreaGeojsonUrl?: string;
     showPlaceNames?: boolean;
     printMode?: 'legend' | 'clean' | null;
+    uptakeDemo?: UptakeDemoState;
+    uptakeManifest?: UptakeManifest | null;
   }
 
   let {
@@ -116,11 +120,14 @@
     showStudyArea = false,
     studyAreaGeojsonUrl = './data/study_area.geojson?v=0.4.3',
     showPlaceNames = true,
-    printMode = null
+    printMode = null,
+    uptakeDemo,
+    uptakeManifest = null
   }: Props = $props();
 
   let mapContainer: HTMLDivElement;
   let map: maplibregl.Map | null = null;
+  let uptakeController: UptakeDemoController | null = null;
   let hoveredId: number | null = null;
   let hoverPopup: maplibregl.Popup | null = null;
   let clickPopup: maplibregl.Popup | null = null;
@@ -1388,20 +1395,49 @@
     map.on('load', () => {
       styleReady = true;
       ensureLayers();
+      if (uptakeController && uptakeDemo) {
+        void uptakeController.sync(uptakeDemo, uptakeManifest, sidebarOpen);
+      }
     });
 
     map.on('style.load', () => {
       styleReady = true;
       loadedDataRef = null;
       setupMapLayers();
+      uptakeController?.reapplyAfterStyleLoad(sidebarOpen);
     });
+
+    uptakeController = new UptakeDemoController(map);
   });
+
+  export function zoomToUptakeStudyArea() {
+    uptakeController?.zoomToStudyArea(uptakeManifest, sidebarOpen);
+  }
 
   onDestroy(() => {
     if (geoMessageTimeout) clearTimeout(geoMessageTimeout);
+    uptakeController?.destroy();
     if (hoverPopup) hoverPopup.remove();
     if (clickPopup) clickPopup.remove();
     if (map) map.remove();
+  });
+
+  // Watch dev Uptake Demo controls reactively
+  $effect(() => {
+    const _ready = styleReady;
+    const _manifest = uptakeManifest;
+    const _demo = uptakeDemo
+      ? {
+          enabled: uptakeDemo.enabled,
+          mode: uptakeDemo.mode,
+          purpose: uptakeDemo.purpose,
+          layer: uptakeDemo.layer,
+          colorBy: uptakeDemo.colorBy,
+          includeIntrazonal: uptakeDemo.includeIntrazonal
+        }
+      : null;
+    if (!map || !_ready || !uptakeController || !_demo) return;
+    void uptakeController.sync(_demo, _manifest, sidebarOpen);
   });
 
   // Watch NCN visibility reactively
