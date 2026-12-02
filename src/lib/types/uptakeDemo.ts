@@ -1,5 +1,5 @@
 export type UptakeMode = 'cycling' | 'walking';
-export type UptakePurpose = 'commuting' | 'school' | 'tourism';
+export type UptakePurpose = 'all' | 'commuting' | 'school' | 'tourism';
 export type UptakeLayer = 'zones' | 'centroids' | 'od' | 'routes' | 'rnet';
 export type UptakeColorBy = 'base' | 'scen' | 'uptake' | 'share';
 
@@ -60,7 +60,7 @@ export interface UptakeManifest {
 export const DEFAULT_UPTAKE_DEMO_STATE: UptakeDemoState = {
   enabled: false,
   mode: 'cycling',
-  purpose: 'commuting',
+  purpose: 'all',
   layer: 'rnet',
   colorBy: 'scen',
   includeIntrazonal: false,

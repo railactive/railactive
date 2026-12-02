@@ -334,18 +334,25 @@ export class UptakeDemoController {
     prop: string,
     state: UptakeDemoState
   ): number {
+    // Share scale across Baseline (`base`) and With-greenway (`scen`) so switching Scenario
+    // visibly shows flow growth instead of re-normalising each scenario to its own max.
+    const propsToCheck: string[] = [prop];
+    if (state.colorBy === 'base') {
+      propsToCheck.push(this.metricPropName({ ...state, colorBy: 'scen' }));
+    } else if (state.colorBy === 'scen') {
+      propsToCheck.push(this.metricPropName({ ...state, colorBy: 'base' }));
+    }
+
     let maxVal = 0;
     for (const f of data.features) {
       const p = f.properties as Record<string, any> | null;
       if (!p) continue;
       if ((state.layer === 'routes' || state.layer === 'rnet') && p.mode !== state.mode) continue;
-      if (state.layer === 'routes') {
-        const wantedScen = state.colorBy === 'base' ? 'baseline' : 'greenway';
-        if (p.scenario !== wantedScen) continue;
-      }
       if (state.layer === 'od' && !state.includeIntrazonal && p.is_intrazonal) continue;
-      const v = Math.abs(Number(p[prop] ?? 0));
-      if (Number.isFinite(v) && v > maxVal) maxVal = v;
+      for (const k of propsToCheck) {
+        const v = Math.abs(Number(p[k] ?? 0));
+        if (Number.isFinite(v) && v > maxVal) maxVal = v;
+      }
     }
     return Math.max(maxVal, 1);
   }

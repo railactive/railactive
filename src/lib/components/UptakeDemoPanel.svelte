@@ -94,7 +94,7 @@
       <span>Show {manifest?.study_area.name ? manifest.study_area.name.replace(/\s*\(.*/, '') : 'Buckingham–Banbury'} demo</span>
     </label>
     {#if state.enabled && onZoomToStudyArea}
-      <button type="button" class="zoom-btn" onclick={onZoomToStudyArea} title="Zoom map to {manifest?.study_area.name ?? 'Buckingham–Banbury 7 km buffer'}">
+      <button type="button" class="zoom-btn" onclick={onZoomToStudyArea} title="Zoom map to {manifest?.study_area.name ?? 'Buckingham–Banbury 10 km buffer'}">
         Zoom
       </button>
     {/if}
@@ -141,7 +141,7 @@
             <option value={p.key}>{p.label}</option>
           {/each}
         {:else}
-          <option value="commuting">Commuting</option>
+          <option value="all">All purposes</option>
         {/if}
       </select>
     </div>
