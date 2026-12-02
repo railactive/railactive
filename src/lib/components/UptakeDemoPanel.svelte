@@ -27,7 +27,7 @@
   const LAYER_OPTIONS: Array<{ id: UptakeLayer; label: string }> = [
     { id: 'zones', label: '1. Zones (LSOA)' },
     { id: 'centroids', label: '2. Population-weighted centroids' },
-    { id: 'od', label: '3. OD lines (top 30 interzonal)' },
+    { id: 'od', label: '3. OD lines (straight desire lines)' },
     { id: 'routes', label: '4. Routes (stacked OD routes)' },
     { id: 'rnet', label: '5. Route network (aggregated links)' }
   ];
@@ -200,7 +200,7 @@
         </div>
       </div>
       <div class="meta-footnote">
-        Top {activePurpose.n_inter_top} interzonal{state.includeIntrazonal && supportsIntrazonal ? ` + ${activePurpose.n_intra} intrazonal` : ''} OD pairs &middot; 5 km Buckingham–Brackley buffer ({manifest?.study_area.n_zones ?? 22} LSOAs).
+        Top {activePurpose.n_inter_top} interzonal (by baseline active km){state.includeIntrazonal && supportsIntrazonal ? ` + ${activePurpose.n_intra} intrazonal` : ''} &middot; 5 km Buckingham–Brackley buffer ({manifest?.study_area.n_zones ?? 22} LSOAs).
       </div>
     {/if}
   {/if}

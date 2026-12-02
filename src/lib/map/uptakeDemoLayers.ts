@@ -496,7 +496,7 @@ export class UptakeDemoController {
       const title = p.is_intrazonal ? `${p.o_name} (intrazonal)` : `${p.o_name} &rarr; ${p.d_name}`;
       return `<div class="tooltip-content">
         <div class="tooltip-title">${title}</div>
-        <div class="tooltip-cat">${modeTitle} &middot; ${fmt(p.distance_km)} km &middot; Total OD: ${fmt(p.total_trips)}</div>
+        <div class="tooltip-cat">${modeTitle} &middot; ${fmt(p.distance_km)} km &middot; Total OD: ${fmt(p.total_trips)}${p.active_pkm ? ` &middot; Active: ${fmt(p.active_pkm)} km` : ''}</div>
         <div class="tooltip-meta"><span>Base: <b>${fmt(p[`${m}_base`])}</b></span><span>Greenway: <b>${fmt(p[`${m}_scen`])}</b></span><span>Uptake: <b>${fmtSigned(p[`${m}_uptake`])}</b></span></div>
         <div class="tooltip-cat">Mode shift: ${fmtSigned(p[`${m}_mode_shift`])} &middot; Induced: ${fmtSigned(p[`${m}_induced`])} &middot; Share: ${fmt(p[`${m}_share_base`])}% &rarr; ${fmt(p[`${m}_share_scen`])}%</div>
       </div>`;
