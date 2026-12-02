@@ -223,7 +223,7 @@
         </div>
       </div>
       <div class="meta-footnote">
-        Top {activePurpose.n_inter_top} interzonal (by baseline active km){state.includeIntrazonal && supportsIntrazonal ? ` + ${activePurpose.n_intra} intrazonal` : ''} &middot; {manifest?.study_area.name ?? 'Buckingham–Banbury (7 km buffer)'} ({manifest?.study_area.n_zones ?? 72} LSOAs).
+        {supportsMaxOd ? `Map: top ${activePurpose.n_inter_top} of ` : 'All '}{activePurpose.n_inter_total.toLocaleString()} interzonal{state.includeIntrazonal && supportsIntrazonal ? ` + ${activePurpose.n_intra} intrazonal` : ''} &middot; {manifest?.study_area.name ?? 'Buckingham–Banbury (10 km buffer)'} ({manifest?.study_area.n_zones ?? 86} LSOAs).
       </div>
     {/if}
   {/if}
