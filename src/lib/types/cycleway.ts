@@ -61,7 +61,7 @@ export interface CyclewayStats {
   totalKm: number;
   totalSegments: number;
   /** Km per colour group of the active colour scheme, in legend order. */
-  composition: { label: string; color: string; km: number }[];
+  composition: { label: string; color: string; stripeColor?: string; km: number }[];
 }
 
 export interface NcnProperties {

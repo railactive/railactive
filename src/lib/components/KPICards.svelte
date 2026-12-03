@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { swatchBackground } from '../palette';
   import type { CyclewayStats } from '../types/cycleway';
 
   interface Props {
@@ -27,7 +28,7 @@
     {#each stats.composition as item (item.label)}
       <div
         class="bar-segment"
-        style="width: {pct(item.km)}%; background: {item.color};"
+        style="width: {pct(item.km)}%; background: {swatchBackground(item.color, item.stripeColor)};"
         title="{item.label}: {item.km.toFixed(1)} km ({pct(item.km).toFixed(0)}%)"
       ></div>
     {/each}

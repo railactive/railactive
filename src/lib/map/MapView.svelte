@@ -27,7 +27,9 @@
     REFERENCE_COLORS,
     showsPending,
     showsSuperseded,
-    statusFilterExpressions
+    statusFilterExpressions,
+    stripeColorExpression,
+    stripeFilterExpression
   } from '../palette';
   import { mapButtonsHtml } from '../components/MapButtons.svelte';
   import { isMobileViewport } from '../urlState';
@@ -1152,11 +1154,12 @@
       });
 
       // 2. High-Contrast Main Active Route Line Layer
+      const activeLineFilter = getActiveFilterExpression(filters);
       map.addLayer({
         id: 'cycleway-lines',
         type: 'line',
         source: 'cycleway-data',
-        filter: getActiveFilterExpression(filters),
+        filter: activeLineFilter,
         layout: {
           'line-cap': 'round',
           'line-join': 'round'
@@ -1164,6 +1167,26 @@
         paint: {
           'line-color': colorExpression(filters.colorBy),
           'line-width': cyclewayLineWidthExpression(hasSearch),
+          'line-opacity': 1.0
+        }
+      });
+
+      // 2b. Secondary Dash Stripe Layer (e.g. yellow dashes over green for paths alongside HS2)
+      const initialStripeFilter = stripeFilterExpression(filters.colorBy, activeLineFilter);
+      map.addLayer({
+        id: 'cycleway-lines-stripe',
+        type: 'line',
+        source: 'cycleway-data',
+        filter: initialStripeFilter ?? ['==', ['literal', 1], 0],
+        layout: {
+          'line-cap': 'butt',
+          'line-join': 'round',
+          visibility: initialStripeFilter ? 'visible' : 'none'
+        },
+        paint: {
+          'line-color': stripeColorExpression(filters.colorBy),
+          'line-width': cyclewayLineWidthExpression(hasSearch),
+          'line-dasharray': [2.2, 2.2],
           'line-opacity': 1.0
         }
       });
@@ -1554,6 +1577,16 @@
       const colorExpr = colorExpression(filters.colorBy);
       map.setPaintProperty('cycleway-lines', 'line-color', colorExpr);
       map.setPaintProperty('cycleway-lines', 'line-width', cyclewayLineWidthExpression(hasSearch));
+
+      if (map.getLayer('cycleway-lines-stripe')) {
+        const stripeFilter = stripeFilterExpression(filters.colorBy, filterExpr);
+        map.setLayoutProperty('cycleway-lines-stripe', 'visibility', stripeFilter ? 'visible' : 'none');
+        if (stripeFilter) {
+          map.setFilter('cycleway-lines-stripe', stripeFilter);
+          map.setPaintProperty('cycleway-lines-stripe', 'line-color', stripeColorExpression(filters.colorBy));
+          map.setPaintProperty('cycleway-lines-stripe', 'line-width', cyclewayLineWidthExpression(hasSearch));
+        }
+      }
       map.triggerRepaint();
     }
   });

@@ -5,13 +5,15 @@
     INTERVENTION_LEGACY_COLOR,
     INTERVENTION_LEGACY_OPACITY,
     PENDING_COLOR,
-    REFERENCE_COLORS as ref
+    REFERENCE_COLORS as ref,
+    swatchBackground
   } from '../palette';
   import type { CyclewayStats, FilterState } from '../types/cycleway';
 
   interface LegendItem {
     label: string;
     color: string;
+    stripeColor?: string;
     km?: number;
   }
 
@@ -109,7 +111,7 @@
       {#each visibleItems as item (item.label)}
         <span
           class="print-composition-seg"
-          style="width: {((item.km ?? 0) / stats.totalKm) * 100}%; background-color: {item.color};"
+          style="width: {((item.km ?? 0) / stats.totalKm) * 100}%; background: {swatchBackground(item.color, item.stripeColor)};"
         ></span>
       {/each}
     </div>
@@ -118,7 +120,7 @@
   <div class="print-group-list">
     {#each visibleItems as item (item.label)}
       <div class="print-row">
-        <span class="swatch-line" style="background-color: {item.color};"></span>
+        <span class="swatch-line" style="background: {swatchBackground(item.color, item.stripeColor)};"></span>
         <span class="row-label">{item.label}</span>
         {#if item.km !== undefined}
           <span class="row-km">{item.km.toFixed(1)} km</span>

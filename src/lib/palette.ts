@@ -11,6 +11,8 @@ type GroupField = 'classification' | 'category' | 'osm_infrastructure' | 'develo
 export interface ColorGroup {
   label: string;
   color: string;
+  /** Optional secondary dash/stripe colour drawn over `color` (e.g. green & yellow for HS2 paths). */
+  stripeColor?: string;
   /** Raw attribute values in this group. Omitted on the scheme's one catch-all group. */
   values?: string[];
   /** Keep this row visible in the legend even when 0 km match in the current dataset. */
@@ -22,17 +24,23 @@ interface ColorScheme {
   groups: ColorGroup[];
 }
 
+// Primary corridor palette (hs2cycle#37)
+const RED = '#dc2626';
+const LIGHT_BLUE = '#29b6f6';
+const GREEN = '#16a34a';
+const YELLOW = '#facc15';
+const PURPLE = '#7c3aed';
+const LIGHT_GREY = '#94a3b8';
+
+// Secondary / detailed palette accents
+const HS2_GOLD = '#eab308';
+const HS2_AMBER = '#d97706';
 const HS2_ORANGE = '#c2410c';
-const HS2_GREENWAY = '#0e7490';
-const HS2_MAT = '#d97706';
-const GREEN = '#15803d';
-const LIGHT_GREEN = '#0d9488';
 const BLUE = '#1d4ed8';
 const TEAL = '#0891b2';
-const PURPLE = '#7c3aed';
 const MAGENTA = '#a21caf';
-const YELLOW = '#b45309';
-const GREY = '#64748b';
+const DARK_RED = '#991b1b';
+const COMPLEMENTARY_AMBER = '#b45309';
 
 const SUPERSEDED_COLOR = '#94a3b8';
 export const PENDING_COLOR = '#9333ea';
@@ -128,8 +136,9 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
     field: 'classification',
     groups: [
       {
-        label: 'HS2 aligned route',
-        color: HS2_ORANGE,
+        label: 'Path alongside HS2',
+        color: GREEN,
+        stripeColor: YELLOW,
         alwaysShow: true,
         values: [
           'HS2 aligned route',
@@ -147,12 +156,24 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
           'HS2 MAT'
         ]
       },
-      { label: 'New greenway', color: GREEN, values: ['New Greenway', 'New greenway'] },
-      { label: 'Path & towpath upgrades', color: LIGHT_GREEN, values: ['Upgrade PROW', 'Canal Towpath Upgrade', 'Canal towpath upgrade'] },
-      { label: 'Quiet roads & lanes', color: BLUE, values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre'] },
       {
-        label: 'Cycle tracks',
+        label: 'New greenway (incl. PRoW)',
+        color: GREEN,
+        values: ['New Greenway', 'New greenway', 'Upgrade PROW']
+      },
+      {
+        label: 'Canal towpath',
+        color: LIGHT_BLUE,
+        values: ['Canal Towpath Upgrade', 'Canal towpath upgrade']
+      },
+      {
+        label: 'Quiet lane or back street',
         color: PURPLE,
+        values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre']
+      },
+      {
+        label: 'Cycle track on busy road',
+        color: RED,
         values: [
           'Main Road-Cycle tracks',
           'Main road - cycle tracks',
@@ -162,7 +183,7 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
           'Proposed footway level cycle track'
         ]
       },
-      { label: 'Existing routes', color: GREY }
+      { label: 'Existing routes', color: LIGHT_GREY }
     ]
   },
   infrastructure_type_detailed: {
@@ -170,7 +191,7 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
     groups: [
       {
         label: 'Repurposed HS2 TCR',
-        color: HS2_ORANGE,
+        color: HS2_GOLD,
         alwaysShow: true,
         values: [
           'Repurposed HS2 TCR',
@@ -181,7 +202,8 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       },
       {
         label: 'HS2 delivered greenway',
-        color: HS2_GREENWAY,
+        color: GREEN,
+        stripeColor: YELLOW,
         alwaysShow: true,
         values: [
           'HS2 delivered greenway',
@@ -190,19 +212,19 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       },
       {
         label: 'Dual use of HS2 maintenance access tracks (MATs)',
-        color: HS2_MAT,
+        color: HS2_AMBER,
         values: [
           'Dual Use of HS2 Maintenance Access Tracks (MATs)',
           'Dual use of HS2 maintenance access tracks (MATs)',
           'HS2 MAT'
         ]
       },
-      { label: 'New greenway', color: GREEN, values: ['New Greenway', 'New greenway'] },
-      { label: 'Path & towpath upgrades', color: LIGHT_GREEN, values: ['Upgrade PROW', 'Canal Towpath Upgrade', 'Canal towpath upgrade'] },
-      { label: 'Quiet roads & lanes', color: BLUE, values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre'] },
+      { label: 'New greenway (incl. PRoW)', color: GREEN, values: ['New Greenway', 'New greenway', 'Upgrade PROW'] },
+      { label: 'Canal towpath', color: LIGHT_BLUE, values: ['Canal Towpath Upgrade', 'Canal towpath upgrade'] },
+      { label: 'Quiet lane or back street', color: PURPLE, values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre'] },
       {
-        label: 'Cycle tracks',
-        color: PURPLE,
+        label: 'Cycle track on busy road',
+        color: RED,
         values: [
           'Main Road-Cycle tracks',
           'Main road - cycle tracks',
@@ -212,7 +234,7 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
           'Proposed footway level cycle track'
         ]
       },
-      { label: 'Existing routes', color: GREY }
+      { label: 'Existing routes', color: LIGHT_GREY }
     ]
   },
   detailed_classification: {
@@ -220,7 +242,7 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
     groups: [
       {
         label: 'Repurposed HS2 TCR',
-        color: HS2_ORANGE,
+        color: HS2_GOLD,
         alwaysShow: true,
         values: [
           'Repurposed HS2 TCR',
@@ -231,7 +253,8 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       },
       {
         label: 'HS2 delivered greenway',
-        color: HS2_GREENWAY,
+        color: GREEN,
+        stripeColor: YELLOW,
         alwaysShow: true,
         values: [
           'HS2 delivered greenway',
@@ -240,19 +263,19 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       },
       {
         label: 'Dual use of HS2 maintenance access tracks (MATs)',
-        color: HS2_MAT,
+        color: HS2_AMBER,
         values: [
           'Dual Use of HS2 Maintenance Access Tracks (MATs)',
           'Dual use of HS2 maintenance access tracks (MATs)',
           'HS2 MAT'
         ]
       },
-      { label: 'New greenway', color: GREEN, values: ['New Greenway', 'New greenway'] },
-      { label: 'Path & towpath upgrades', color: LIGHT_GREEN, values: ['Upgrade PROW', 'Canal Towpath Upgrade', 'Canal towpath upgrade'] },
-      { label: 'Quiet roads & lanes', color: BLUE, values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre'] },
+      { label: 'New greenway (incl. PRoW)', color: GREEN, values: ['New Greenway', 'New greenway', 'Upgrade PROW'] },
+      { label: 'Canal towpath', color: LIGHT_BLUE, values: ['Canal Towpath Upgrade', 'Canal towpath upgrade'] },
+      { label: 'Quiet lane or back street', color: PURPLE, values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre'] },
       {
-        label: 'Cycle tracks',
-        color: PURPLE,
+        label: 'Cycle track on busy road',
+        color: RED,
         values: [
           'Main Road-Cycle tracks',
           'Main road - cycle tracks',
@@ -262,7 +285,7 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
           'Proposed footway level cycle track'
         ]
       },
-      { label: 'Existing routes', color: GREY }
+      { label: 'Existing routes', color: LIGHT_GREY }
     ]
   },
   category: {
@@ -282,21 +305,21 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
           'Dual use of HS2 maintenance access tracks (MATs)'
         ]
       },
-      { label: 'Canal towpath', color: LIGHT_GREEN, values: ['Canal tow path or new path close by canal'] },
-      { label: '20mph / protected on-road', color: BLUE, values: ['20mph and traffic calmed or protected cycle lane'] },
-      { label: 'Other', color: GREY }
+      { label: 'Canal towpath', color: LIGHT_BLUE, values: ['Canal tow path or new path close by canal'] },
+      { label: '20mph / protected on-road', color: PURPLE, values: ['20mph and traffic calmed or protected cycle lane'] },
+      { label: 'Other', color: LIGHT_GREY }
     ]
   },
   osm_infrastructure: {
     field: 'osm_infrastructure',
     groups: [
-      { label: 'Cycle track / cycleway', color: PURPLE, values: ['Cycle track / cycleway'] },
+      { label: 'Cycle track / cycleway', color: RED, values: ['Cycle track / cycleway'] },
       { label: 'Shared path / bridleway', color: GREEN, values: ['Shared path / bridleway'] },
-      { label: 'Canal towpath', color: LIGHT_GREEN, values: ['Canal towpath'] },
-      { label: 'Footpath / farm track', color: HS2_MAT, values: ['Footpath / farm track'] },
-      { label: 'Quiet / local road', color: BLUE, values: ['Quiet / local road'] },
-      { label: 'Main road (A / B / C road)', color: '#dc2626', values: ['Main road (A / B / C road)'] },
-      { label: 'Greenfield / no existing way', color: GREY }
+      { label: 'Canal towpath', color: LIGHT_BLUE, values: ['Canal towpath'] },
+      { label: 'Footpath / farm track', color: HS2_AMBER, values: ['Footpath / farm track'] },
+      { label: 'Quiet / local road', color: PURPLE, values: ['Quiet / local road'] },
+      { label: 'Main road (A / B / C road)', color: DARK_RED, values: ['Main road (A / B / C road)'] },
+      { label: 'Greenfield / no existing way', color: LIGHT_GREY }
     ]
   },
   developer: {
@@ -307,7 +330,7 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       { label: 'Canal & River Trust', color: TEAL, values: ['Canals & River Trust', 'Canals &amp; River Trust'] },
       { label: 'DfT', color: BLUE, values: ['DfT'] },
       { label: 'Walk Wheel Cycle Trust', color: MAGENTA, values: ['Walk Wheel Cycle Trust', 'Sustrans'] },
-      { label: 'Other', color: GREY }
+      { label: 'Other', color: LIGHT_GREY }
     ]
   },
   status: {
@@ -315,7 +338,7 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
     groups: [
       // Unset status is treated as preferred, matching the status filter
       { label: 'Preferred', color: BLUE },
-      { label: 'Complimentary', color: YELLOW, values: ['alternative'] },
+      { label: 'Complimentary', color: COMPLEMENTARY_AMBER, values: ['alternative'] },
       { label: PENDING_LABEL, color: PENDING_COLOR, values: ['pending'] },
       { label: SUPERSEDED_LABEL, color: SUPERSEDED_COLOR, values: ['superseded'] }
     ]
@@ -477,6 +500,13 @@ export function groupFor(colorBy: ColorBy, props: CyclewaySegmentProperties): Co
   return groups.find(g => g.values?.includes(value)) ?? catchAllGroup(groups);
 }
 
+/** CSS background value for legend swatches and composition bars (supports striped groups). */
+export function swatchBackground(color: string, stripeColor?: string): string {
+  return stripeColor
+    ? `repeating-linear-gradient(90deg, ${color} 0px, ${color} 4px, ${stripeColor} 4px, ${stripeColor} 8px)`
+    : color;
+}
+
 /** MapLibre colour expression for the active colour scheme. */
 export function colorExpression(colorBy: ColorBy): any {
   const { field, groups } = schemeFor(colorBy);
@@ -485,6 +515,24 @@ export function colorExpression(colorBy: ColorBy): any {
 
   const pairs = groups.flatMap(g => (g.values ?? []).flatMap(v => [v, g.color]));
   return ['match', ['coalesce', ['get', field], ''], ...pairs, catchAll];
+}
+
+/** MapLibre filter expression for groups that render a secondary dash stripe over the base line. */
+export function stripeFilterExpression(colorBy: ColorBy, baseFilter: any): any | null {
+  if (colorBy === 'kml') return null;
+  const { field, groups } = schemeFor(colorBy);
+  const stripedValues = groups.flatMap(g => (g.stripeColor && g.values ? g.values : []));
+  if (stripedValues.length === 0) return null;
+  return ['all', baseFilter, ['in', ['coalesce', ['get', field], ''], ['literal', stripedValues]]];
+}
+
+/** MapLibre colour expression for the secondary dash stripe layer. */
+export function stripeColorExpression(colorBy: ColorBy): any {
+  if (colorBy === 'kml') return YELLOW;
+  const { field, groups } = schemeFor(colorBy);
+  const pairs = groups.flatMap(g => (g.stripeColor && g.values ? g.values.flatMap(v => [v, g.stripeColor!]) : []));
+  if (pairs.length === 0) return YELLOW;
+  return ['match', ['coalesce', ['get', field], ''], ...pairs, YELLOW];
 }
 
 /** MapLibre filter clauses that exclude the given hidden legend groups. */

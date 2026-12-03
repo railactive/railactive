@@ -4,7 +4,8 @@
     INTERVENTION_LEGACY_COLOR,
     INTERVENTION_LEGACY_OPACITY,
     PENDING_COLOR,
-    REFERENCE_COLORS as ref
+    REFERENCE_COLORS as ref,
+    swatchBackground
   } from '../palette';
   import { isDevEnvironment } from '../urlState';
   import type { FilterState } from '../types/cycleway';
@@ -14,6 +15,7 @@
   interface LegendItem {
     label: string;
     color: string;
+    stripeColor?: string;
     km?: number;
   }
 
@@ -130,7 +132,7 @@
           aria-pressed={visible}
         >
           {@render checkbox(visible)}
-          <span class="color-bar" style="background-color: {item.color};"></span>
+          <span class="color-bar" style="background: {swatchBackground(item.color, item.stripeColor)};"></span>
           <span class="item-label">{item.label}</span>
           {#if item.km !== undefined}
             <span class="item-km">{item.km.toFixed(1)} km</span>
