@@ -426,7 +426,13 @@
       kmByLabel.set(label, (kmByLabel.get(label) ?? 0) + (f.properties.length_km || 0));
     }
     return groupsFor(filters.colorBy)
-      .map(({ label, color, stripeColor }) => ({ label, color, stripeColor, km: kmByLabel.get(label) ?? 0 }));
+      .map(({ label, color, stripeColor, description }) => ({
+        label,
+        color,
+        stripeColor,
+        description,
+        km: kmByLabel.get(label) ?? 0
+      }));
   }
 
   // Legend: every group present in the data (plus alwaysShow groups), with km under the current filters

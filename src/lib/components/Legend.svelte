@@ -16,6 +16,7 @@
     label: string;
     color: string;
     stripeColor?: string;
+    description?: string;
     km?: number;
   }
 
@@ -79,10 +80,24 @@
     onToggleStudyArea
   }: Props = $props();
 
+  let openInfoLabel: string | null = $state(null);
+
   function isVisible(label: string) {
     return !hiddenItems.includes(label);
   }
+
+  function toggleInfo(label: string) {
+    openInfoLabel = openInfoLabel === label ? null : label;
+  }
+
+  function handleKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && openInfoLabel) {
+      openInfoLabel = null;
+    }
+  }
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 {#snippet checkbox(checked: boolean)}
   <span class="toggle-box" class:checked>
@@ -124,23 +139,48 @@
   <div class="legend-items">
     {#each items as item (item.label)}
       {@const visible = isVisible(item.label)}
-      <div class="legend-row" class:hidden-layer={!visible}>
-        <button
-          class="legend-item-btn"
-          onclick={() => onToggleItem(item.label)}
-          title={visible ? `Hide ${item.label}` : `Show ${item.label}`}
-          aria-pressed={visible}
-        >
-          {@render checkbox(visible)}
-          <span class="color-bar" style="background: {swatchBackground(item.color, item.stripeColor)};"></span>
-          <span class="item-label">{item.label}</span>
+      {@const infoOpen = openInfoLabel === item.label}
+      <div class="legend-entry">
+        <div class="legend-row" class:hidden-layer={!visible}>
+          <button
+            class="legend-item-btn"
+            onclick={() => onToggleItem(item.label)}
+            title={visible ? `Hide ${item.label}` : `Show ${item.label}`}
+            aria-pressed={visible}
+          >
+            {@render checkbox(visible)}
+            <span class="color-bar" style="background: {swatchBackground(item.color, item.stripeColor)};"></span>
+            <span class="item-label">{item.label}</span>
+          </button>
+          {#if item.description}
+            <button
+              type="button"
+              class="info-btn"
+              class:active={infoOpen}
+              onclick={() => toggleInfo(item.label)}
+              title={item.description}
+              aria-label={`Information about ${item.label}`}
+              aria-expanded={infoOpen}
+            >i</button>
+          {/if}
           {#if item.km !== undefined}
             <span class="item-km">{item.km.toFixed(1)} km</span>
           {/if}
-        </button>
-        <button class="solo-btn" onclick={() => onIsolateItem(item.label)} title={`Show only ${item.label}`}>
-          only
-        </button>
+          <button class="solo-btn" onclick={() => onIsolateItem(item.label)} title={`Show only ${item.label}`}>
+            only
+          </button>
+        </div>
+        {#if infoOpen && item.description}
+          <div class="info-popover" role="note">
+            <span>{item.description}</span>
+            <button
+              type="button"
+              class="info-close"
+              onclick={() => (openInfoLabel = null)}
+              aria-label="Close description"
+            >&times;</button>
+          </div>
+        {/if}
       </div>
     {/each}
   </div>
@@ -379,6 +419,77 @@
     font-size: 11px;
     font-family: 'JetBrains Mono', monospace;
     color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .legend-entry {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .info-btn {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 700;
+    font-style: italic;
+    font-family: Georgia, serif;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.12s, color 0.12s, background-color 0.12s;
+  }
+
+  .info-btn:hover,
+  .info-btn:focus-visible,
+  .info-btn.active {
+    border-color: var(--accent-civic);
+    color: #ffffff;
+    background: var(--accent-civic);
+    outline: none;
+  }
+
+  .info-popover {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 2px 4px 5px 25px;
+    padding: 6px 8px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-left: 2.5px solid var(--accent-civic);
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text-secondary);
+  }
+
+  .info-popover span {
+    flex: 1;
+  }
+
+  .info-close {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1;
+    padding: 0 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .info-close:hover {
+    color: var(--text-primary);
   }
 
   .solo-btn {

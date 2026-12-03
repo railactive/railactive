@@ -11,8 +11,10 @@ type GroupField = 'classification' | 'category' | 'osm_infrastructure' | 'develo
 export interface ColorGroup {
   label: string;
   color: string;
-  /** Optional secondary dash/stripe colour drawn over `color` (e.g. green & yellow for HS2 paths). */
+  /** Optional secondary dash/stripe colour drawn over `color`. */
   stripeColor?: string;
+  /** Concise explanation shown in the legend 'i' info popup. */
+  description?: string;
   /** Raw attribute values in this group. Omitted on the scheme's one catch-all group. */
   values?: string[];
   /** Keep this row visible in the legend even when 0 km match in the current dataset. */
@@ -28,12 +30,12 @@ interface ColorScheme {
 const RED = '#dc2626';
 const LIGHT_BLUE = '#29b6f6';
 const GREEN = '#16a34a';
-const YELLOW = '#facc15';
+const YELLOW = '#e5a500';
 const PURPLE = '#7c3aed';
 const LIGHT_GREY = '#94a3b8';
 
 // Secondary / detailed palette accents
-const HS2_GOLD = '#eab308';
+const HS2_GOLD = '#e5a500';
 const HS2_AMBER = '#d97706';
 const HS2_ORANGE = '#c2410c';
 const BLUE = '#1d4ed8';
@@ -136,9 +138,9 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
     field: 'classification',
     groups: [
       {
-        label: 'Path alongside HS2',
-        color: GREEN,
-        stripeColor: YELLOW,
+        label: 'HS2 aligned route',
+        color: YELLOW,
+        description: 'Paths alongside the HS2 railway, including repurposed construction roads (TCRs), HS2-delivered greenways, and dual-use maintenance access tracks.',
         alwaysShow: true,
         values: [
           'HS2 aligned route',
@@ -157,23 +159,27 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
         ]
       },
       {
-        label: 'New greenway (incl. PRoW)',
+        label: 'New greenway',
         color: GREEN,
+        description: 'New traffic-free greenway alignments, including upgraded public rights of way (PRoW).',
         values: ['New Greenway', 'New greenway', 'Upgrade PROW']
       },
       {
         label: 'Canal towpath',
         color: LIGHT_BLUE,
+        description: 'Upgraded canal towpaths providing traffic-free waterside routes.',
         values: ['Canal Towpath Upgrade', 'Canal towpath upgrade']
       },
       {
-        label: 'Quiet lane or back street',
+        label: 'Quiet lane',
         color: PURPLE,
+        description: 'Low-traffic rural quiet lanes, local road quietways, and town or village centre links.',
         values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre']
       },
       {
-        label: 'Cycle track on busy road',
+        label: 'Cycle track',
         color: RED,
+        description: 'Dedicated cycle tracks and shared-use footway-level paths alongside busy highways.',
         values: [
           'Main Road-Cycle tracks',
           'Main road - cycle tracks',
@@ -183,7 +189,11 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
           'Proposed footway level cycle track'
         ]
       },
-      { label: 'Existing routes', color: LIGHT_GREY }
+      {
+        label: 'Existing routes',
+        color: LIGHT_GREY,
+        description: 'Existing active travel routes and cycle network links requiring minimal new civil works.'
+      }
     ]
   },
   infrastructure_type_detailed: {
@@ -192,6 +202,7 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       {
         label: 'Repurposed HS2 TCR',
         color: HS2_GOLD,
+        description: 'Temporary HS2 construction haul roads retained permanently for active travel.',
         alwaysShow: true,
         values: [
           'Repurposed HS2 TCR',
@@ -202,8 +213,8 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       },
       {
         label: 'HS2 delivered greenway',
-        color: GREEN,
-        stripeColor: YELLOW,
+        color: '#0e7490',
+        description: 'Traffic-free greenway sections delivered directly as part of HS2 works.',
         alwaysShow: true,
         values: [
           'HS2 delivered greenway',
@@ -213,18 +224,35 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       {
         label: 'Dual use of HS2 maintenance access tracks (MATs)',
         color: HS2_AMBER,
+        description: 'HS2 railway maintenance access tracks opened for shared active travel use.',
         values: [
           'Dual Use of HS2 Maintenance Access Tracks (MATs)',
           'Dual use of HS2 maintenance access tracks (MATs)',
           'HS2 MAT'
         ]
       },
-      { label: 'New greenway (incl. PRoW)', color: GREEN, values: ['New Greenway', 'New greenway', 'Upgrade PROW'] },
-      { label: 'Canal towpath', color: LIGHT_BLUE, values: ['Canal Towpath Upgrade', 'Canal towpath upgrade'] },
-      { label: 'Quiet lane or back street', color: PURPLE, values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre'] },
       {
-        label: 'Cycle track on busy road',
+        label: 'New greenway',
+        color: GREEN,
+        description: 'New traffic-free greenway alignments, including upgraded public rights of way (PRoW).',
+        values: ['New Greenway', 'New greenway', 'Upgrade PROW']
+      },
+      {
+        label: 'Canal towpath',
+        color: LIGHT_BLUE,
+        description: 'Upgraded canal towpaths providing traffic-free waterside routes.',
+        values: ['Canal Towpath Upgrade', 'Canal towpath upgrade']
+      },
+      {
+        label: 'Quiet lane',
+        color: PURPLE,
+        description: 'Low-traffic rural quiet lanes, local road quietways, and town or village centre links.',
+        values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre']
+      },
+      {
+        label: 'Cycle track',
         color: RED,
+        description: 'Dedicated cycle tracks and shared-use footway-level paths alongside busy highways.',
         values: [
           'Main Road-Cycle tracks',
           'Main road - cycle tracks',
@@ -234,7 +262,11 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
           'Proposed footway level cycle track'
         ]
       },
-      { label: 'Existing routes', color: LIGHT_GREY }
+      {
+        label: 'Existing routes',
+        color: LIGHT_GREY,
+        description: 'Existing active travel routes and cycle network links requiring minimal new civil works.'
+      }
     ]
   },
   detailed_classification: {
@@ -243,6 +275,7 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       {
         label: 'Repurposed HS2 TCR',
         color: HS2_GOLD,
+        description: 'Temporary HS2 construction haul roads retained permanently for active travel.',
         alwaysShow: true,
         values: [
           'Repurposed HS2 TCR',
@@ -253,8 +286,8 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       },
       {
         label: 'HS2 delivered greenway',
-        color: GREEN,
-        stripeColor: YELLOW,
+        color: '#0e7490',
+        description: 'Traffic-free greenway sections delivered directly as part of HS2 works.',
         alwaysShow: true,
         values: [
           'HS2 delivered greenway',
@@ -264,18 +297,35 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       {
         label: 'Dual use of HS2 maintenance access tracks (MATs)',
         color: HS2_AMBER,
+        description: 'HS2 railway maintenance access tracks opened for shared active travel use.',
         values: [
           'Dual Use of HS2 Maintenance Access Tracks (MATs)',
           'Dual use of HS2 maintenance access tracks (MATs)',
           'HS2 MAT'
         ]
       },
-      { label: 'New greenway (incl. PRoW)', color: GREEN, values: ['New Greenway', 'New greenway', 'Upgrade PROW'] },
-      { label: 'Canal towpath', color: LIGHT_BLUE, values: ['Canal Towpath Upgrade', 'Canal towpath upgrade'] },
-      { label: 'Quiet lane or back street', color: PURPLE, values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre'] },
       {
-        label: 'Cycle track on busy road',
+        label: 'New greenway',
+        color: GREEN,
+        description: 'New traffic-free greenway alignments, including upgraded public rights of way (PRoW).',
+        values: ['New Greenway', 'New greenway', 'Upgrade PROW']
+      },
+      {
+        label: 'Canal towpath',
+        color: LIGHT_BLUE,
+        description: 'Upgraded canal towpaths providing traffic-free waterside routes.',
+        values: ['Canal Towpath Upgrade', 'Canal towpath upgrade']
+      },
+      {
+        label: 'Quiet lane',
+        color: PURPLE,
+        description: 'Low-traffic rural quiet lanes, local road quietways, and town or village centre links.',
+        values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre']
+      },
+      {
+        label: 'Cycle track',
         color: RED,
+        description: 'Dedicated cycle tracks and shared-use footway-level paths alongside busy highways.',
         values: [
           'Main Road-Cycle tracks',
           'Main road - cycle tracks',
@@ -285,7 +335,11 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
           'Proposed footway level cycle track'
         ]
       },
-      { label: 'Existing routes', color: LIGHT_GREY }
+      {
+        label: 'Existing routes',
+        color: LIGHT_GREY,
+        description: 'Existing active travel routes and cycle network links requiring minimal new civil works.'
+      }
     ]
   },
   category: {
