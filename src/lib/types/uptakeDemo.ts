@@ -1,5 +1,5 @@
 export type UptakeMode = 'cycling' | 'walking';
-export type UptakePurpose = 'all' | 'commuting' | 'school' | 'tourism';
+export type UptakePurpose = 'all' | 'commuting' | 'school' | 'tourism' | 'exercise';
 export type UptakeLayer = 'zones' | 'centroids' | 'od' | 'routes' | 'rnet';
 export type UptakeColorBy = 'base' | 'scen' | 'uptake' | 'share';
 
