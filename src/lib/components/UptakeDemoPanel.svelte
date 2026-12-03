@@ -149,7 +149,8 @@
       >
         {#if manifest?.purposes?.length}
           {#each manifest.purposes as p}
-            <option value={p.key}>{p.label}</option>
+            {@const trips = Math.round(p.all_kpis?.[state.mode]?.total_trips ?? p.all_kpis?.cycling?.total_trips ?? 0)}
+            <option value={p.key}>{p.label} ({trips.toLocaleString()})</option>
           {/each}
         {:else}
           <option value="all">All purposes</option>

@@ -1,5 +1,12 @@
 export type UptakeMode = 'cycling' | 'walking';
-export type UptakePurpose = 'all' | 'commuting' | 'school' | 'tourism' | 'exercise';
+export type UptakePurpose =
+  | 'all'
+  | 'commuting'
+  | 'school'
+  | 'home_leisure'
+  | 'exercise'
+  | 'day_trips'
+  | 'multiday_tourism';
 export type UptakeLayer = 'zones' | 'centroids' | 'od' | 'routes' | 'rnet';
 export type UptakeColorBy = 'base' | 'scen' | 'uptake' | 'share';
 export type UptakeOrderBy = 'active_pkm' | 'uptake' | 'scen' | 'base' | 'total_trips' | 'share' | 'distance';
