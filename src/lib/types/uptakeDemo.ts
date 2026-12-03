@@ -2,6 +2,7 @@ export type UptakeMode = 'cycling' | 'walking';
 export type UptakePurpose = 'all' | 'commuting' | 'school' | 'tourism' | 'exercise';
 export type UptakeLayer = 'zones' | 'centroids' | 'od' | 'routes' | 'rnet';
 export type UptakeColorBy = 'base' | 'scen' | 'uptake' | 'share';
+export type UptakeOrderBy = 'active_pkm' | 'uptake' | 'scen' | 'base' | 'total_trips' | 'share' | 'distance';
 
 export interface UptakeDemoState {
   enabled: boolean;
@@ -9,6 +10,7 @@ export interface UptakeDemoState {
   purpose: UptakePurpose;
   layer: UptakeLayer;
   colorBy: UptakeColorBy;
+  orderBy: UptakeOrderBy;
   includeIntrazonal: boolean;
   maxOdPairs: number;
 }
@@ -63,6 +65,7 @@ export const DEFAULT_UPTAKE_DEMO_STATE: UptakeDemoState = {
   purpose: 'all',
   layer: 'rnet',
   colorBy: 'scen',
+  orderBy: 'active_pkm',
   includeIntrazonal: false,
   maxOdPairs: 50
 };

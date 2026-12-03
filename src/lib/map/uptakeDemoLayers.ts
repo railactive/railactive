@@ -104,8 +104,9 @@ export class UptakeDemoController {
       return;
     }
 
-    this.ensureSourcesAndLayers(studyArea, layerData);
-    this.applyStyling(state, layerData);
+    const preparedData = this.prepareOrderedData(state, layerData);
+    this.ensureSourcesAndLayers(studyArea, preparedData);
+    this.applyStyling(state, preparedData);
     this.bindInteractions();
 
     if (!this.hasAutoZoomed) {
@@ -135,13 +136,14 @@ export class UptakeDemoController {
     const resp = await fetch(`${DATA_BASE}/${filename}?t=${Date.now()}`, { cache: 'no-store' });
     if (!resp.ok) throw new Error(`Failed to load ${filename} (${resp.status})`);
     const json: GeoJSON.FeatureCollection = await resp.json();
-    // Annotate 1-based active-km rank for OD lines and stacked routes (preserving pipeline rank order)
+    // Annotate 1-based initial active-km rank for OD lines and stacked routes (preserving pipeline order)
     if (filename.endsWith('_od.geojson')) {
       let rank = 0;
       for (const f of json.features) {
         if (!f.properties) f.properties = {};
         if (!f.properties.is_intrazonal) {
           rank += 1;
+          f.properties._init_rank = rank;
           f.properties.od_rank = rank;
         }
       }
@@ -152,11 +154,87 @@ export class UptakeDemoController {
         const key = `${f.properties.mode ?? ''}|${f.properties.scenario ?? ''}`;
         const next = (counters.get(key) ?? 0) + 1;
         counters.set(key, next);
+        f.properties._init_rank = next;
         f.properties.od_rank = next;
       }
     }
     this.cache.set(filename, json);
     return json;
+  }
+
+  private orderMetricValue(p: Record<string, any>, state: UptakeDemoState): number {
+    const orderBy = state.orderBy ?? 'active_pkm';
+    const m = state.mode;
+    if (state.layer === 'od') {
+      if (orderBy === 'active_pkm') return Number(p.active_pkm ?? 0);
+      if (orderBy === 'uptake') return Number(p[`${m}_uptake`] ?? 0);
+      if (orderBy === 'scen') return Number(p[`${m}_scen`] ?? 0);
+      if (orderBy === 'base') return Number(p[`${m}_base`] ?? 0);
+      if (orderBy === 'total_trips') return Number(p.total_trips ?? 0);
+      if (orderBy === 'share') return Number(p[`${m}_share_scen`] ?? 0);
+      if (orderBy === 'distance') return Number(p.distance_km ?? 0);
+    } else if (state.layer === 'routes') {
+      if (orderBy === 'active_pkm') return -Number(p._init_rank ?? 9999);
+      if (orderBy === 'uptake') return Number(p.uptake ?? 0);
+      if (orderBy === 'scen') return Number(p.scen ?? 0);
+      if (orderBy === 'base') return Number(p.base ?? 0);
+      if (orderBy === 'total_trips') return Number(p.total_trips ?? 0);
+      if (orderBy === 'share') return Number(p.share ?? 0);
+      if (orderBy === 'distance') return Number(p.length_km ?? 0);
+    }
+    return 0;
+  }
+
+  private prepareOrderedData(
+    state: UptakeDemoState,
+    raw: GeoJSON.FeatureCollection
+  ): GeoJSON.FeatureCollection {
+    if (state.layer !== 'od' && state.layer !== 'routes') return raw;
+
+    if (state.layer === 'od') {
+      const inter: Array<{ f: GeoJSON.Feature; v: number }> = [];
+      const intra: GeoJSON.Feature[] = [];
+      for (const f of raw.features) {
+        const p = (f.properties || {}) as Record<string, any>;
+        if (p.is_intrazonal) {
+          intra.push(f);
+        } else {
+          inter.push({ f, v: this.orderMetricValue(p, state) });
+        }
+      }
+      // Rank 1 = largest value; draw ascending so highest-ranked lines sit on top
+      inter.sort((a, b) => b.v - a.v);
+      const rankedInter: GeoJSON.Feature[] = inter.map((item, idx) => ({
+        ...item.f,
+        properties: { ...(item.f.properties || {}), od_rank: idx + 1 }
+      }));
+      rankedInter.reverse();
+      return { type: 'FeatureCollection', features: [...rankedInter, ...intra] };
+    }
+
+    // Stacked routes: rank independently within each mode|scenario slice, draw top-ranked on top
+    const groups = new Map<string, Array<{ f: GeoJSON.Feature; v: number }>>();
+    for (const f of raw.features) {
+      const p = (f.properties || {}) as Record<string, any>;
+      const key = `${p.mode ?? ''}|${p.scenario ?? ''}`;
+      let arr = groups.get(key);
+      if (!arr) {
+        arr = [];
+        groups.set(key, arr);
+      }
+      arr.push({ f, v: this.orderMetricValue(p, state) });
+    }
+    const out: GeoJSON.Feature[] = [];
+    for (const arr of groups.values()) {
+      arr.sort((a, b) => b.v - a.v);
+      const ranked = arr.map((item, idx) => ({
+        ...item.f,
+        properties: { ...(item.f.properties || {}), od_rank: idx + 1 }
+      }));
+      ranked.reverse();
+      out.push(...ranked);
+    }
+    return { type: 'FeatureCollection', features: out };
   }
 
   private hideAll() {

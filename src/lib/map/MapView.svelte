@@ -1456,6 +1456,7 @@
           purpose: uptakeDemo.purpose,
           layer: uptakeDemo.layer,
           colorBy: uptakeDemo.colorBy,
+          orderBy: uptakeDemo.orderBy,
           includeIntrazonal: uptakeDemo.includeIntrazonal,
           maxOdPairs: uptakeDemo.maxOdPairs
         }

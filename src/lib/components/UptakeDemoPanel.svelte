@@ -5,6 +5,7 @@
     UptakeLayer,
     UptakeManifest,
     UptakeMode,
+    UptakeOrderBy,
     UptakePurpose
   } from '../types/uptakeDemo';
 
@@ -25,18 +26,28 @@
   }: Props = $props();
 
   const LAYER_OPTIONS: Array<{ id: UptakeLayer; label: string }> = [
-    { id: 'zones', label: '1. Zones (LSOA)' },
-    { id: 'centroids', label: '2. Population-weighted centroids' },
-    { id: 'od', label: '3. OD lines (straight desire lines)' },
-    { id: 'routes', label: '4. Routes (stacked OD routes)' },
-    { id: 'rnet', label: '5. Route network (aggregated links)' }
+    { id: 'zones', label: 'Zones (LSOA)' },
+    { id: 'centroids', label: 'Centroids' },
+    { id: 'od', label: 'OD lines' },
+    { id: 'routes', label: 'Routes' },
+    { id: 'rnet', label: 'Route network' }
   ];
 
   const COLOR_BY_OPTIONS: Array<{ id: UptakeColorBy; label: string }> = [
-    { id: 'base', label: 'Baseline (without greenway)' },
+    { id: 'base', label: 'Baseline' },
     { id: 'scen', label: 'With greenway' },
-    { id: 'uptake', label: 'Uptake (+new trips)' },
-    { id: 'share', label: 'Mode share (%)' }
+    { id: 'uptake', label: 'Uptake' },
+    { id: 'share', label: 'Mode share' }
+  ];
+
+  const ORDER_BY_OPTIONS: Array<{ id: UptakeOrderBy; label: string }> = [
+    { id: 'active_pkm', label: 'Active km' },
+    { id: 'uptake', label: 'Uptake' },
+    { id: 'scen', label: 'With greenway' },
+    { id: 'base', label: 'Baseline' },
+    { id: 'total_trips', label: 'Total trips' },
+    { id: 'share', label: 'Mode share' },
+    { id: 'distance', label: 'Distance' }
   ];
 
   let activePurpose = $derived(
@@ -166,8 +177,17 @@
 
     {#if supportsMaxOd}
       <div class="control-group">
+        <label class="field-label" for="uptake-order-select">Order by</label>
+        <select id="uptake-order-select" bind:value={state.orderBy}>
+          {#each ORDER_BY_OPTIONS as opt}
+            <option value={opt.id}>{opt.label}</option>
+          {/each}
+        </select>
+      </div>
+
+      <div class="control-group">
         <div class="slider-header">
-          <label class="field-label" for="uptake-max-od">Top OD pairs (by active km)</label>
+          <label class="field-label" for="uptake-max-od">Top OD pairs</label>
           <span class="slider-val">{Math.min(state.maxOdPairs, maxAvailableOd)} / {maxAvailableOd}</span>
         </div>
         <input
