@@ -262,21 +262,23 @@
       </div>
     {/if}
 
-    <div class="legend-row" class:hidden-layer={!showOpenRoads}>
-      <button class="legend-item-btn" onclick={onToggleOpenRoads} aria-pressed={showOpenRoads}>
-        {@render checkbox(showOpenRoads)}
-        <span class="color-bar openroads-color-bar"></span>
-        <span class="item-label">OS OpenRoads (10 km)</span>
-        <span class="item-km">39,356 km</span>
-      </button>
-    </div>
-    {#if showOpenRoads}
-      <div class="sublegend">
-        <div class="sublegend-item"><span class="sample openroads-sample-haulage"></span>Possible HS2 haulage</div>
-        <div class="sublegend-item"><span class="sample openroads-sample-major"></span>Motorway / A road</div>
-        <div class="sublegend-item"><span class="sample openroads-sample-minor"></span>B road</div>
-        <div class="sublegend-item"><span class="sample openroads-sample-local"></span>Local road</div>
+    {#if showDetailedColorOptions}
+      <div class="legend-row" class:hidden-layer={!showOpenRoads}>
+        <button class="legend-item-btn" onclick={onToggleOpenRoads} aria-pressed={showOpenRoads}>
+          {@render checkbox(showOpenRoads)}
+          <span class="color-bar openroads-color-bar"></span>
+          <span class="item-label">OS OpenRoads (10 km)</span>
+          <span class="item-km">39,356 km</span>
+        </button>
       </div>
+      {#if showOpenRoads}
+        <div class="sublegend">
+          <div class="sublegend-item"><span class="sample openroads-sample-haulage"></span>Possible HS2 haulage</div>
+          <div class="sublegend-item"><span class="sample openroads-sample-major"></span>Motorway / A road</div>
+          <div class="sublegend-item"><span class="sample openroads-sample-minor"></span>B road</div>
+          <div class="sublegend-item"><span class="sample openroads-sample-local"></span>Local road</div>
+        </div>
+      {/if}
     {/if}
 
     <div class="legend-row" class:hidden-layer={!showStudyArea}>

@@ -130,7 +130,7 @@ export function readUrlState(url: URL): AppUrlState {
     showSupersededPoints: params.get('ptsSuperseded') === 'true' || params.get('ptsSuperseded') === '1',
     showPendingPoints: params.get('ptsPending') === 'true' || params.get('ptsPending') === '1',
     showNcn: params.get('ncn') === 'true' || params.get('ncn') === '1',
-    showOpenRoads: params.get('openroads') === 'true',
+    showOpenRoads: isDev && params.get('openroads') === 'true',
     showStudyArea: params.get('studyarea') === 'true' || params.get('study_area') === 'true',
     showPlaceNames: params.get('labels') !== '0' && params.get('labels') !== 'false',
     printMode
