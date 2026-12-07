@@ -124,7 +124,7 @@ export function readUrlState(url: URL): AppUrlState {
       showPending: params.get('pending') === 'true'
     },
     selectedSegmentKey: getLimitedParam(params, 'segment', 100) || null,
-    showHs2Railway: params.get('hs2') !== '0' && params.get('hs2') !== 'false',
+    showHs2Railway: params.get('hs2') === 'true' || params.get('hs2') === '1',
     showInterventions: params.get('interventions') === 'true' || params.get('interventions') === '1',
     showActivePoints: params.get('ptsActive') !== 'false' && params.get('ptsActive') !== '0',
     showSupersededPoints: params.get('ptsSuperseded') === 'true' || params.get('ptsSuperseded') === '1',
@@ -166,7 +166,7 @@ export function writeUrlState(url: URL, state: AppUrlState): string {
   } else if (!state.sidebarOpen) {
     nextUrl.searchParams.set('sidebar', 'closed');
   }
-  if (!state.showHs2Railway) nextUrl.searchParams.set('hs2', '0');
+  if (state.showHs2Railway) nextUrl.searchParams.set('hs2', 'true');
   if (state.showInterventions) nextUrl.searchParams.set('interventions', 'true');
   if (!state.showActivePoints) nextUrl.searchParams.set('ptsActive', 'false');
   if (state.showSupersededPoints) nextUrl.searchParams.set('ptsSuperseded', 'true');

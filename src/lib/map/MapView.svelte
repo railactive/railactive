@@ -110,7 +110,7 @@
     hasInitialMapView,
     selectedSegment,
     onSelectSegment,
-    showHs2Railway = true,
+    showHs2Railway = false,
     showInterventions = false,
     showActivePoints = true,
     showSupersededPoints = false,

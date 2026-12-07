@@ -57,7 +57,7 @@
     onToggleItem,
     onIsolateItem,
     onShowAll,
-    showHs2Railway = true,
+    showHs2Railway = false,
     hs2RailwayKm = 0,
     onToggleHs2Railway,
     showInterventions = false,

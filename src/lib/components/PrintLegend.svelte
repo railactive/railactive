@@ -43,7 +43,7 @@
     items,
     hiddenItems = [],
     stats,
-    showHs2Railway = true,
+    showHs2Railway = false,
     hs2RailwayKm = 0,
     showInterventions = false,
     activePointCount = 0,
