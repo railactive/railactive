@@ -45,3 +45,6 @@ Thumbs.db
 
 # Optional local dev docs sync
 public/docs/
+
+# Private production dataset bundled into managed Functions only at deploy time
+api/_private/

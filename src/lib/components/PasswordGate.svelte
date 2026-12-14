@@ -8,16 +8,43 @@
   let enteredPassword = $state('');
   let errorMessage = $state('');
   let showPassword = $state(false);
+  let submitting = $state(false);
 
-  function handleSubmit(e: Event) {
+  const CONTACT_NOTICE = 'Contact Robin Lovelace if you have any issues accessing this site.';
+
+  async function handleSubmit(e: Event) {
     e.preventDefault();
-    if (enteredPassword.trim() === 'railactive!') {
-      sessionStorage.setItem('railactive_auth', 'granted');
-      errorMessage = '';
-      onAuthenticated();
-    } else {
-      errorMessage = 'Incorrect password. Please try again.';
+    if (submitting) return;
+    submitting = true;
+    errorMessage = '';
+
+    try {
+      const resp = await fetch('/api/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: enteredPassword.trim() })
+      });
+      if (resp.ok) {
+        enteredPassword = '';
+        onAuthenticated();
+        return;
+      }
+      let msg = `Incorrect password. ${CONTACT_NOTICE}`;
+      try {
+        const body = await resp.json();
+        if (body && typeof body.error === 'string' && body.error.trim()) {
+          msg = body.error;
+        }
+      } catch {
+        // Use fallback error message
+      }
+      errorMessage = msg;
       enteredPassword = '';
+    } catch {
+      errorMessage = `Unable to verify password right now. ${CONTACT_NOTICE}`;
+    } finally {
+      submitting = false;
     }
   }
 </script>
@@ -66,8 +93,8 @@
         <div class="error-text">{errorMessage}</div>
       {/if}
 
-      <button type="submit" class="civic-btn submit-btn">
-        <span>Unlock Access</span>
+      <button type="submit" class="civic-btn submit-btn" disabled={submitting}>
+        <span>{submitting ? 'Signing in...' : 'Unlock Access'}</span>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="5" y1="12" x2="19" y2="12"></line>
           <polyline points="12 5 19 12 12 19"></polyline>

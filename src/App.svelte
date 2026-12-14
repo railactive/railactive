@@ -42,7 +42,8 @@
   let loading: boolean = $state(true);
   let error: string | null = $state(null);
   let isExampleData: boolean = $state(false);
-  let isAuthenticated: boolean = $state(true); // default true for seamless local dev, checks session on mount
+  let isAuthenticated: boolean = $state(false);
+  let authChecked: boolean = $state(false);
 
   let sidebarOpen: boolean = $state(initialUrlState.sidebarOpen);
   let basemap: string = $state(initialUrlState.basemap);
@@ -102,23 +103,9 @@
       });
   });
 
-  // Check password authentication on mount
-  onMount(async () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const pwdParam = urlParams.get('pwd');
-    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    
-    // Check authentication
-    const hasAuth = sessionStorage.getItem('railactive_auth') === 'granted' || pwdParam === 'railactive!' || (isLocalhost && !urlParams.has('protect'));
-    if (!hasAuth) {
-      isAuthenticated = false;
-    } else {
-      isAuthenticated = true;
-      sessionStorage.setItem('railactive_auth', 'granted');
-    }
-
-    const forceExample = urlParams.get('example') === 'true' || import.meta.env.MODE === 'example';
-
+  async function loadCyclewayData(forceExample: boolean, useApiFirst: boolean) {
+    loading = true;
+    error = null;
     try {
       if (forceExample) {
         console.info('Loading open example dataset (public/data/example.geojson)...');
@@ -127,21 +114,36 @@
         rawData = annotatePointRouteDistances(await resp.json());
         isExampleData = true;
       } else {
-        // Try production dataset first (bypass browser cache so updated local GeoJSON is always loaded)
-        try {
-          const resp = await fetch('./data/north_south_cycleway.json?v=0.5.2', { cache: 'no-cache' });
-          if (resp.ok) {
-            rawData = annotatePointRouteDistances(await resp.json());
-            isExampleData = false;
-          } else {
-            throw new Error(`Production data not found (${resp.status})`);
+        let loaded = false;
+        if (useApiFirst) {
+          try {
+            const apiResp = await fetch('/api/data', { credentials: 'same-origin', cache: 'no-store' });
+            if (apiResp.ok) {
+              rawData = annotatePointRouteDistances(await apiResp.json());
+              isExampleData = false;
+              loaded = true;
+            }
+          } catch {
+            // Fall through to local static dataset / example fallback
           }
-        } catch (prodErr) {
-          console.warn('Production dataset not found, falling back to open example dataset...');
-          const fallbackResp = await fetch('./data/example.geojson');
-          if (!fallbackResp.ok) throw new Error(`Example dataset fallback failed (${fallbackResp.status})`);
-          rawData = annotatePointRouteDistances(await fallbackResp.json());
-          isExampleData = true;
+        }
+        if (!loaded) {
+          // Local dev fallback (or static preview)
+          try {
+            const resp = await fetch('./data/north_south_cycleway.json?v=0.5.3', { cache: 'no-cache' });
+            if (resp.ok) {
+              rawData = annotatePointRouteDistances(await resp.json());
+              isExampleData = false;
+            } else {
+              throw new Error(`Production data not found (${resp.status})`);
+            }
+          } catch {
+            console.warn('Production dataset not found, falling back to open example dataset...');
+            const fallbackResp = await fetch('./data/example.geojson');
+            if (!fallbackResp.ok) throw new Error(`Example dataset fallback failed (${fallbackResp.status})`);
+            rawData = annotatePointRouteDistances(await fallbackResp.json());
+            isExampleData = true;
+          }
         }
       }
       validateInitialFilters();
@@ -151,6 +153,69 @@
       error = err.message || 'Error loading cycleway dataset';
       loading = false;
     } finally {
+      urlStateReady = true;
+    }
+  }
+
+  async function handleAuthenticated() {
+    isAuthenticated = true;
+    authChecked = true;
+    const urlParams = new URLSearchParams(window.location.search);
+    const forceExample = urlParams.get('example') === 'true' || import.meta.env.MODE === 'example';
+    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    await loadCyclewayData(forceExample, !isLocalhost || urlParams.has('protect'));
+  }
+
+  // Check server-side HttpOnly cookie session on mount
+  onMount(async () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const pwdParam = urlParams.get('pwd');
+    const forceExample = urlParams.get('example') === 'true' || import.meta.env.MODE === 'example';
+    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const bypassAuthLocal = isLocalhost && !urlParams.has('protect');
+
+    if (bypassAuthLocal) {
+      isAuthenticated = true;
+      authChecked = true;
+      await loadCyclewayData(forceExample, false);
+      return;
+    }
+
+    let authed = false;
+    if (pwdParam) {
+      try {
+        const loginResp = await fetch('/api/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pwdParam.trim() })
+        });
+        authed = loginResp.ok;
+      } catch {
+        authed = false;
+      }
+      // Remove pwd parameter from browser address bar
+      urlParams.delete('pwd');
+      const cleanQs = urlParams.toString();
+      const cleanUrl = `${window.location.pathname}${cleanQs ? `?${cleanQs}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', cleanUrl);
+    }
+
+    if (!authed) {
+      try {
+        const sessResp = await fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' });
+        authed = sessResp.ok;
+      } catch {
+        authed = false;
+      }
+    }
+
+    isAuthenticated = authed;
+    authChecked = true;
+    if (authed) {
+      await loadCyclewayData(forceExample, true);
+    } else {
+      loading = false;
       urlStateReady = true;
     }
   });
@@ -537,8 +602,8 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-{#if !isAuthenticated}
-  <PasswordGate onAuthenticated={() => isAuthenticated = true} />
+{#if authChecked && !isAuthenticated}
+  <PasswordGate onAuthenticated={handleAuthenticated} />
 {/if}
 
 {#if !printMode}
