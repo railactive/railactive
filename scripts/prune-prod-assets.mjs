@@ -16,12 +16,10 @@ if (existsSync(prodCyclewaySrc)) {
 
 const isDevDeploy = process.argv.includes('--dev');
 const filesToPruneFromStatic = [
+  join(rootDir, 'dist', 'data', 'openroads.pmtiles'),
   ...(isDevDeploy
     ? []
-    : [
-        join(rootDir, 'dist', 'data', 'openroads.pmtiles'),
-        join(rootDir, 'dist', 'data', 'north_south_greenway_clean.gpkg')
-      ]),
+    : [join(rootDir, 'dist', 'data', 'north_south_greenway_clean.gpkg')]),
   join(rootDir, 'dist', 'data', 'north_south_cycleway.json'),
   join(rootDir, 'dist', 'data', 'north_south_corridor.json'),
   join(rootDir, 'dist', 'data', 'north_south_corridor_v2.json')
