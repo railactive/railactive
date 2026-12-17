@@ -140,7 +140,7 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       {
         label: 'HS2 aligned route',
         color: YELLOW,
-        description: 'Paths alongside the HS2 railway, including repurposed construction roads (TCRs), HS2-delivered greenways, and dual-use maintenance access tracks.',
+        description: 'Routes alongside the HS2 railway, primarily repurposed temporary construction roads (TCRs) and HS2-delivered greenways.',
         alwaysShow: true,
         values: [
           'HS2 aligned route',
@@ -161,25 +161,25 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       {
         label: 'New greenway',
         color: GREEN,
-        description: 'New traffic-free greenway alignments, including upgraded public rights of way (PRoW).',
+        description: 'New and upgraded traffic-free greenways away from roads, including upgraded public rights of way (PRoW).',
         values: ['New Greenway', 'New greenway', 'Upgrade PROW']
       },
       {
         label: 'Canal towpath',
         color: LIGHT_BLUE,
-        description: 'Upgraded canal towpaths providing traffic-free waterside routes.',
+        description: 'Canal towpaths widened or resurfaced to provide traffic-free waterside routes (excluding existing ready-to-use towpaths).',
         values: ['Canal Towpath Upgrade', 'Canal towpath upgrade']
       },
       {
         label: 'Quiet lane',
         color: PURPLE,
-        description: 'Low-traffic rural quiet lanes, local road quietways, and town or village centre links.',
+        description: 'Low-traffic rural quiet lanes and traffic-calmed urban local road quietways, typically with 20mph limits.',
         values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre']
       },
       {
         label: 'Cycle track',
         color: RED,
-        description: 'Dedicated cycle tracks and shared-use footway-level paths alongside busy highways.',
+        description: 'Protected and segregated cycle tracks, plus shared-use paths, running alongside main and urban roads.',
         values: [
           'Main Road-Cycle tracks',
           'Main road - cycle tracks',
@@ -192,7 +192,7 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       {
         label: 'Existing routes',
         color: LIGHT_GREY,
-        description: 'Existing active travel routes and cycle network links requiring minimal new civil works.'
+        description: 'Existing cycleways, towpaths, greenways, and signed on-road network links usable with little or no new construction.'
       }
     ]
   },
@@ -234,25 +234,25 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       {
         label: 'New greenway',
         color: GREEN,
-        description: 'New traffic-free greenway alignments, including upgraded public rights of way (PRoW).',
+        description: 'New and upgraded traffic-free greenways away from roads, including upgraded public rights of way (PRoW).',
         values: ['New Greenway', 'New greenway', 'Upgrade PROW']
       },
       {
         label: 'Canal towpath',
         color: LIGHT_BLUE,
-        description: 'Upgraded canal towpaths providing traffic-free waterside routes.',
+        description: 'Canal towpaths widened or resurfaced to provide traffic-free waterside routes (excluding existing ready-to-use towpaths).',
         values: ['Canal Towpath Upgrade', 'Canal towpath upgrade']
       },
       {
         label: 'Quiet lane',
         color: PURPLE,
-        description: 'Low-traffic rural quiet lanes, local road quietways, and town or village centre links.',
+        description: 'Low-traffic rural quiet lanes and traffic-calmed urban local road quietways, typically with 20mph limits.',
         values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre']
       },
       {
         label: 'Cycle track',
         color: RED,
-        description: 'Dedicated cycle tracks and shared-use footway-level paths alongside busy highways.',
+        description: 'Protected and segregated cycle tracks, plus shared-use paths, running alongside main and urban roads.',
         values: [
           'Main Road-Cycle tracks',
           'Main road - cycle tracks',
@@ -265,7 +265,7 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       {
         label: 'Existing routes',
         color: LIGHT_GREY,
-        description: 'Existing active travel routes and cycle network links requiring minimal new civil works.'
+        description: 'Existing cycleways, towpaths, greenways, and signed on-road network links usable with little or no new construction.'
       }
     ]
   },
@@ -307,25 +307,25 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       {
         label: 'New greenway',
         color: GREEN,
-        description: 'New traffic-free greenway alignments, including upgraded public rights of way (PRoW).',
+        description: 'New and upgraded traffic-free greenways away from roads, including upgraded public rights of way (PRoW).',
         values: ['New Greenway', 'New greenway', 'Upgrade PROW']
       },
       {
         label: 'Canal towpath',
         color: LIGHT_BLUE,
-        description: 'Upgraded canal towpaths providing traffic-free waterside routes.',
+        description: 'Canal towpaths widened or resurfaced to provide traffic-free waterside routes (excluding existing ready-to-use towpaths).',
         values: ['Canal Towpath Upgrade', 'Canal towpath upgrade']
       },
       {
         label: 'Quiet lane',
         color: PURPLE,
-        description: 'Low-traffic rural quiet lanes, local road quietways, and town or village centre links.',
+        description: 'Low-traffic rural quiet lanes and traffic-calmed urban local road quietways, typically with 20mph limits.',
         values: ['Local Road Quietway', 'Local road quietway', 'Quiet Lane', 'Quiet lane', 'Town or village centre']
       },
       {
         label: 'Cycle track',
         color: RED,
-        description: 'Dedicated cycle tracks and shared-use footway-level paths alongside busy highways.',
+        description: 'Protected and segregated cycle tracks, plus shared-use paths, running alongside main and urban roads.',
         values: [
           'Main Road-Cycle tracks',
           'Main road - cycle tracks',
@@ -338,7 +338,7 @@ const SCHEMES: Record<Exclude<ColorBy, 'kml'>, ColorScheme> = {
       {
         label: 'Existing routes',
         color: LIGHT_GREY,
-        description: 'Existing active travel routes and cycle network links requiring minimal new civil works.'
+        description: 'Existing cycleways, towpaths, greenways, and signed on-road network links usable with little or no new construction.'
       }
     ]
   },
