@@ -14,9 +14,14 @@ if (existsSync(prodCyclewaySrc)) {
   console.log(`[prune-prod] Staged protected dataset for /api/data: ${privateCyclewayDst}`);
 }
 
+const isDevDeploy = process.argv.includes('--dev');
 const filesToPruneFromStatic = [
-  join(rootDir, 'dist', 'data', 'openroads.pmtiles'),
-  join(rootDir, 'dist', 'data', 'north_south_greenway_clean.gpkg'),
+  ...(isDevDeploy
+    ? []
+    : [
+        join(rootDir, 'dist', 'data', 'openroads.pmtiles'),
+        join(rootDir, 'dist', 'data', 'north_south_greenway_clean.gpkg')
+      ]),
   join(rootDir, 'dist', 'data', 'north_south_cycleway.json'),
   join(rootDir, 'dist', 'data', 'north_south_corridor.json'),
   join(rootDir, 'dist', 'data', 'north_south_corridor_v2.json')
